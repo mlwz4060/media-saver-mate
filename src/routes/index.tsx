@@ -1,46 +1,48 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Download } from "lucide-react";
 import { Downloader } from "@/components/Downloader";
 import { HowItWorks } from "@/components/HowItWorks";
+import { Faq } from "@/components/Faq";
+import { Header } from "@/components/Header";
+import { Toaster } from "@/components/ui/sonner";
+import { I18nProvider, useI18n } from "@/lib/i18n";
+import { ThemeProvider } from "@/lib/theme";
+import { faqJsonLd } from "@/lib/faq";
+
+const META_TITLE =
+  "Free TikTok Downloader without Watermark & YouTube to MP4/MP3 | تحميل تيك توك بدون علامة مائية";
+const META_DESC =
+  "Download TikTok videos without watermark and YouTube videos as MP4 or MP3 — free, fast, no sign-up. تحميل فيديوهات تيك توك بدون علامة مائية ويوتيوب MP4 و MP3 مجانًا.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "GrabVid — Free Online Video Downloader (YouTube, TikTok, Instagram)" },
+      { title: META_TITLE },
+      { name: "description", content: META_DESC },
       {
-        name: "description",
+        name: "keywords",
         content:
-          "Download videos from YouTube, Instagram, TikTok and more in MP4 or MP3. Fast, free, no sign-up. Paste a link and choose your quality.",
+          "TikTok downloader, no watermark, YouTube to MP4, YouTube to MP3, video downloader, تحميل تيك توك, بدون علامة مائية, تحميل يوتيوب",
       },
-      { property: "og:title", content: "GrabVid — Free Online Video Downloader" },
+      { property: "og:title", content: META_TITLE },
+      { property: "og:description", content: META_DESC },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    scripts: [
       {
-        property: "og:description",
-        content: "Paste a video link and download it instantly in HD MP4 or MP3.",
+        type: "application/ld+json",
+        children: JSON.stringify(faqJsonLd("en")),
       },
     ],
   }),
   component: Index,
 });
 
-function Index() {
+function PageContent() {
+  const { t } = useI18n();
   return (
     <div className="min-h-screen bg-background">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-        <a href="/" className="flex items-center gap-2 font-extrabold text-foreground">
-          <span
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-primary-foreground"
-            style={{ background: "var(--gradient-primary)" }}
-          >
-            <Download className="h-4 w-4" />
-          </span>
-          <span className="text-lg tracking-tight">GrabVid</span>
-        </a>
-        <nav className="hidden gap-7 text-sm font-medium text-muted-foreground sm:flex">
-          <a href="#how" className="transition-colors hover:text-foreground">How it works</a>
-          <a href="#downloader" className="transition-colors hover:text-foreground">Download</a>
-        </nav>
-      </header>
-
+      <Header />
       <main>
         <div id="downloader">
           <Downloader />
@@ -48,17 +50,29 @@ function Index() {
         <div id="how">
           <HowItWorks />
         </div>
+        <Faq />
       </main>
 
       <footer className="border-t border-border">
         <div className="mx-auto max-w-6xl px-5 py-8 text-center text-xs text-muted-foreground">
-          <p>
-            GrabVid is a demo interface. Please only download content you own or have rights to,
-            and respect each platform's terms of service.
+          <p>{t("footer.disclaimer")}</p>
+          <p className="mt-2">
+            © {new Date().getFullYear()} {t("brand")}. {t("footer.rights")}
           </p>
-          <p className="mt-2">© {new Date().getFullYear()} GrabVid. All rights reserved.</p>
         </div>
       </footer>
+
+      <Toaster position="top-center" richColors />
     </div>
+  );
+}
+
+function Index() {
+  return (
+    <ThemeProvider>
+      <I18nProvider>
+        <PageContent />
+      </I18nProvider>
+    </ThemeProvider>
   );
 }
