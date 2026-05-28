@@ -1,5 +1,4 @@
 import { Download, Languages, Moon, Sun } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { PAGES } from "@/lib/routes";
@@ -11,7 +10,7 @@ export function Header({ homePath = "/" }: { homePath?: string }) {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
-        <Link to={homePath} className="flex items-center gap-2 font-extrabold text-foreground">
+        <a href={homePath} className="flex items-center gap-2 font-extrabold text-foreground">
           <span
             className="flex h-8 w-8 items-center justify-center rounded-lg text-primary-foreground"
             style={{ background: "var(--gradient-primary)" }}
@@ -19,16 +18,19 @@ export function Header({ homePath = "/" }: { homePath?: string }) {
             <Download className="h-4 w-4" />
           </span>
           <span className="text-lg tracking-tight">{t("brand")}</span>
-        </Link>
+        </a>
 
         <div className="flex items-center gap-2">
           <nav className="hidden gap-5 px-2 text-sm font-medium text-muted-foreground sm:flex">
-            <Link to={PAGES.youtube.paths[lang]} className="transition-colors hover:text-foreground">
+            <a href={PAGES.youtube.paths[lang]} className="transition-colors hover:text-foreground">
               {t("platform.youtube")}
-            </Link>
-            <Link to={PAGES.tiktok.paths[lang]} className="transition-colors hover:text-foreground">
+            </a>
+            <a href={PAGES.tiktok.paths[lang]} className="transition-colors hover:text-foreground">
               {t("platform.tiktok")}
-            </Link>
+            </a>
+            <a href="#how" className="transition-colors hover:text-foreground">{t("nav.how")}</a>
+            <a href="#faq" className="transition-colors hover:text-foreground">{t("nav.faq")}</a>
+          </nav>
             <a href="#how" className="transition-colors hover:text-foreground">{t("nav.how")}</a>
             <a href="#faq" className="transition-colors hover:text-foreground">{t("nav.faq")}</a>
           </nav>
