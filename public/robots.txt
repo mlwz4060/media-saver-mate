@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://media-saver-mate.lovable.app/sitemap.xml
