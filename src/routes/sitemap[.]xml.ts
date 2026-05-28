@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-const BASE_URL = "";
+const BASE_URL = "https://media-saver-mate.lovable.app";
+
 
 interface SitemapEntry {
   path: string;
