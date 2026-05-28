@@ -31,9 +31,6 @@ export function Header({ homePath = "/" }: { homePath?: string }) {
             <a href="#how" className="transition-colors hover:text-foreground">{t("nav.how")}</a>
             <a href="#faq" className="transition-colors hover:text-foreground">{t("nav.faq")}</a>
           </nav>
-            <a href="#how" className="transition-colors hover:text-foreground">{t("nav.how")}</a>
-            <a href="#faq" className="transition-colors hover:text-foreground">{t("nav.faq")}</a>
-          </nav>
 
           <button
             onClick={toggleLang}
