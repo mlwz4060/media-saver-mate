@@ -11,12 +11,31 @@ import {
   type VideoResult,
 } from "@/lib/platform";
 
-export function Downloader() {
+export function Downloader({ platform: pagePlatform }: { platform?: "youtube" | "tiktok" } = {}) {
   const { t } = useI18n();
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [errorKey, setErrorKey] = useState("error.invalid");
   const [result, setResult] = useState<VideoResult | null>(null);
+
+  const h1 =
+    pagePlatform === "youtube"
+      ? t("yt.h1")
+      : pagePlatform === "tiktok"
+        ? t("tt.h1")
+        : t("hero.h1");
+  const h1Accent =
+    pagePlatform === "youtube"
+      ? t("yt.h1.accent")
+      : pagePlatform === "tiktok"
+        ? t("tt.h1.accent")
+        : t("hero.h1.accent");
+  const sub =
+    pagePlatform === "youtube"
+      ? t("yt.sub")
+      : pagePlatform === "tiktok"
+        ? t("tt.sub")
+        : t("hero.sub");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,14 +77,14 @@ export function Downloader() {
         </span>
 
         <h1 className="mt-6 text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-5xl animate-fade-up">
-          {t("hero.h1")}{" "}
+          {h1}{" "}
           <span className="bg-clip-text text-transparent" style={{ backgroundImage: "var(--gradient-primary)" }}>
-            {t("hero.h1.accent")}
+            {h1Accent}
           </span>
         </h1>
 
         <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground sm:text-lg animate-fade-up">
-          {t("hero.sub")}
+          {sub}
         </p>
 
         <form

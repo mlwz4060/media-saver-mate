@@ -20,6 +20,14 @@ const en: Dict = {
   "hero.h1.accent": "& YouTube to MP4 / MP3",
   "hero.sub":
     "Paste a YouTube or TikTok link. We detect the platform automatically and give you the right options — HD MP4, MP3 audio, or no-watermark TikTok video. No apps, no sign-up.",
+  "yt.h1": "Free YouTube Video Downloader",
+  "yt.h1.accent": "to MP4 & MP3",
+  "yt.sub":
+    "Paste any YouTube link to download videos in MP4 (1080p, 720p, 480p) or extract MP3 audio at 320kbps. Free, fast, no sign-up.",
+  "tt.h1": "TikTok Downloader",
+  "tt.h1.accent": "without Watermark",
+  "tt.sub":
+    "Paste a TikTok link to save videos in HD MP4 without the watermark, or grab the audio as MP3. Free, fast, works on mobile.",
   "input.placeholder": "Paste a YouTube or TikTok link here...",
   "btn.download": "Download",
   "btn.processing": "Processing",
@@ -75,6 +83,14 @@ const ar: Dict = {
   "hero.h1.accent": "وتحويل يوتيوب إلى MP4 / MP3",
   "hero.sub":
     "الصق رابط يوتيوب أو تيك توك. نكتشف المنصة تلقائيًا ونمنحك الخيارات المناسبة — فيديو MP4 بجودة عالية، صوت MP3، أو فيديو تيك توك بدون علامة مائية. بدون تطبيقات وبدون تسجيل.",
+  "yt.h1": "تحميل فيديوهات يوتيوب مجانًا",
+  "yt.h1.accent": "بصيغة MP4 و MP3",
+  "yt.sub":
+    "الصق أي رابط يوتيوب لتحميل الفيديو بصيغة MP4 (1080p أو 720p أو 480p) أو استخراج صوت MP3 بجودة 320kbps. مجانًا وبسرعة وبدون تسجيل.",
+  "tt.h1": "تحميل تيك توك",
+  "tt.h1.accent": "بدون علامة مائية",
+  "tt.sub":
+    "الصق رابط تيك توك لحفظ الفيديو بصيغة MP4 عالية الجودة بدون علامة مائية، أو استخرج الصوت بصيغة MP3. مجانًا ويعمل على الجوال.",
   "input.placeholder": "الصق رابط يوتيوب أو تيك توك هنا...",
   "btn.download": "تحميل",
   "btn.processing": "جارٍ المعالجة",
@@ -133,30 +149,54 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 
 const STORAGE_KEY = "grabvid-lang";
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("en");
+export function I18nProvider({
+  children,
+  lang: controlledLang,
+  onToggle,
+}: {
+  children: ReactNode;
+  /** When provided, language is controlled by the route (no localStorage). */
+  lang?: Lang;
+  /** Called by the language toggle when running in route-controlled mode. */
+  onToggle?: () => void;
+}) {
+  const [internalLang, setInternalLang] = useState<Lang>("en");
+  const lang = controlledLang ?? internalLang;
 
+  // Only hydrate from localStorage when uncontrolled.
   useEffect(() => {
+    if (controlledLang) return;
     const stored = (typeof window !== "undefined" &&
       window.localStorage.getItem(STORAGE_KEY)) as Lang | null;
     if (stored === "en" || stored === "ar") {
-      setLangState(stored);
+      setInternalLang(stored);
     }
-  }, []);
+  }, [controlledLang]);
 
+  // Keep the document <html lang/dir> in sync with the active language.
   useEffect(() => {
     const dir = lang === "ar" ? "rtl" : "ltr";
     document.documentElement.lang = lang;
     document.documentElement.dir = dir;
+    if (controlledLang) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, lang);
     } catch {
       /* ignore */
     }
-  }, [lang]);
+  }, [lang, controlledLang]);
 
-  const setLang = (l: Lang) => setLangState(l);
-  const toggleLang = () => setLangState((p) => (p === "en" ? "ar" : "en"));
+  const setLang = (l: Lang) => {
+    if (controlledLang) return;
+    setInternalLang(l);
+  };
+  const toggleLang = () => {
+    if (onToggle) {
+      onToggle();
+      return;
+    }
+    setInternalLang((p) => (p === "en" ? "ar" : "en"));
+  };
   const t = (key: string) => DICTS[lang][key] ?? DICTS.en[key] ?? key;
 
   const dir: "ltr" | "rtl" = lang === "ar" ? "rtl" : "ltr";
