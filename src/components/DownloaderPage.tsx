@@ -1,4 +1,3 @@
-import { useNavigate } from "@tanstack/react-router";
 import { Downloader } from "@/components/Downloader";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Faq } from "@/components/Faq";
