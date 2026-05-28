@@ -142,7 +142,9 @@
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.551 0.027 264.364);
+  --gradient-hero: radial-gradient(120% 120% at 50% 0%, oklch(0.26 0.05 260) 0%, oklch(0.19 0.035 260) 55%, oklch(0.16 0.03 260) 100%);
 }
+
 
 @layer base {
   * {
