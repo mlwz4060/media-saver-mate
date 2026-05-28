@@ -20,6 +20,14 @@ const en: Dict = {
   "hero.h1.accent": "& YouTube to MP4 / MP3",
   "hero.sub":
     "Paste a YouTube or TikTok link. We detect the platform automatically and give you the right options — HD MP4, MP3 audio, or no-watermark TikTok video. No apps, no sign-up.",
+  "yt.h1": "Free YouTube Video Downloader",
+  "yt.h1.accent": "to MP4 & MP3",
+  "yt.sub":
+    "Paste any YouTube link to download videos in MP4 (1080p, 720p, 480p) or extract MP3 audio at 320kbps. Free, fast, no sign-up.",
+  "tt.h1": "TikTok Downloader",
+  "tt.h1.accent": "without Watermark",
+  "tt.sub":
+    "Paste a TikTok link to save videos in HD MP4 without the watermark, or grab the audio as MP3. Free, fast, works on mobile.",
   "input.placeholder": "Paste a YouTube or TikTok link here...",
   "btn.download": "Download",
   "btn.processing": "Processing",
