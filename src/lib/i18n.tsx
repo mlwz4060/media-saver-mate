@@ -149,30 +149,54 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 
 const STORAGE_KEY = "grabvid-lang";
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("en");
+export function I18nProvider({
+  children,
+  lang: controlledLang,
+  onToggle,
+}: {
+  children: ReactNode;
+  /** When provided, language is controlled by the route (no localStorage). */
+  lang?: Lang;
+  /** Called by the language toggle when running in route-controlled mode. */
+  onToggle?: () => void;
+}) {
+  const [internalLang, setInternalLang] = useState<Lang>("en");
+  const lang = controlledLang ?? internalLang;
 
+  // Only hydrate from localStorage when uncontrolled.
   useEffect(() => {
+    if (controlledLang) return;
     const stored = (typeof window !== "undefined" &&
       window.localStorage.getItem(STORAGE_KEY)) as Lang | null;
     if (stored === "en" || stored === "ar") {
-      setLangState(stored);
+      setInternalLang(stored);
     }
-  }, []);
+  }, [controlledLang]);
 
+  // Keep the document <html lang/dir> in sync with the active language.
   useEffect(() => {
     const dir = lang === "ar" ? "rtl" : "ltr";
     document.documentElement.lang = lang;
     document.documentElement.dir = dir;
+    if (controlledLang) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, lang);
     } catch {
       /* ignore */
     }
-  }, [lang]);
+  }, [lang, controlledLang]);
 
-  const setLang = (l: Lang) => setLangState(l);
-  const toggleLang = () => setLangState((p) => (p === "en" ? "ar" : "en"));
+  const setLang = (l: Lang) => {
+    if (controlledLang) return;
+    setInternalLang(l);
+  };
+  const toggleLang = () => {
+    if (onToggle) {
+      onToggle();
+      return;
+    }
+    setInternalLang((p) => (p === "en" ? "ar" : "en"));
+  };
   const t = (key: string) => DICTS[lang][key] ?? DICTS.en[key] ?? key;
 
   const dir: "ltr" | "rtl" = lang === "ar" ? "rtl" : "ltr";
