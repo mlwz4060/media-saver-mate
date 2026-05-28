@@ -22,7 +22,13 @@ export function Header({ homePath = "/" }: { homePath?: string }) {
         </Link>
 
         <div className="flex items-center gap-2">
-          <nav className="hidden gap-6 px-2 text-sm font-medium text-muted-foreground sm:flex">
+          <nav className="hidden gap-5 px-2 text-sm font-medium text-muted-foreground sm:flex">
+            <Link to={PAGES.youtube.paths[lang]} className="transition-colors hover:text-foreground">
+              {t("platform.youtube")}
+            </Link>
+            <Link to={PAGES.tiktok.paths[lang]} className="transition-colors hover:text-foreground">
+              {t("platform.tiktok")}
+            </Link>
             <a href="#how" className="transition-colors hover:text-foreground">{t("nav.how")}</a>
             <a href="#faq" className="transition-colors hover:text-foreground">{t("nav.faq")}</a>
           </nav>
