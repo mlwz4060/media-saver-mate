@@ -11,12 +11,31 @@ import {
   type VideoResult,
 } from "@/lib/platform";
 
-export function Downloader() {
+export function Downloader({ platform: pagePlatform }: { platform?: "youtube" | "tiktok" } = {}) {
   const { t } = useI18n();
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [errorKey, setErrorKey] = useState("error.invalid");
   const [result, setResult] = useState<VideoResult | null>(null);
+
+  const h1 =
+    pagePlatform === "youtube"
+      ? t("yt.h1")
+      : pagePlatform === "tiktok"
+        ? t("tt.h1")
+        : t("hero.h1");
+  const h1Accent =
+    pagePlatform === "youtube"
+      ? t("yt.h1.accent")
+      : pagePlatform === "tiktok"
+        ? t("tt.h1.accent")
+        : t("hero.h1.accent");
+  const sub =
+    pagePlatform === "youtube"
+      ? t("yt.sub")
+      : pagePlatform === "tiktok"
+        ? t("tt.sub")
+        : t("hero.sub");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
