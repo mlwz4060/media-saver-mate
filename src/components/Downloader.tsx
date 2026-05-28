@@ -77,14 +77,14 @@ export function Downloader({ platform: pagePlatform }: { platform?: "youtube" | 
         </span>
 
         <h1 className="mt-6 text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-5xl animate-fade-up">
-          {t("hero.h1")}{" "}
+          {h1}{" "}
           <span className="bg-clip-text text-transparent" style={{ backgroundImage: "var(--gradient-primary)" }}>
-            {t("hero.h1.accent")}
+            {h1Accent}
           </span>
         </h1>
 
         <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground sm:text-lg animate-fade-up">
-          {t("hero.sub")}
+          {sub}
         </p>
 
         <form
