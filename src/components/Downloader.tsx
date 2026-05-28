@@ -1,29 +1,21 @@
 import { useState } from "react";
 import { Link2, Download, Sparkles, ShieldCheck, Zap } from "lucide-react";
+import { toast } from "sonner";
 import { Spinner } from "@/components/Spinner";
-import { FormatResults, type VideoResult } from "@/components/FormatResults";
-
-const PLATFORMS = ["YouTube", "Instagram", "TikTok", "Facebook", "Twitter / X"];
-
-function buildMockResult(url: string): VideoResult {
-  return {
-    title: "Your video is ready to download",
-    thumbnail:
-      "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=640&q=70",
-    duration: "3:42",
-    source: url,
-    formats: [
-      { id: "1", label: "MP4", quality: "1080p", type: "video", size: "48.2 MB" },
-      { id: "2", label: "MP4", quality: "720p", type: "video", size: "27.6 MB" },
-      { id: "3", label: "MP4", quality: "480p", type: "video", size: "16.1 MB" },
-      { id: "4", label: "MP3", quality: "320kbps", type: "audio", size: "8.4 MB" },
-    ],
-  };
-}
+import { FormatResults } from "@/components/FormatResults";
+import { useI18n } from "@/lib/i18n";
+import {
+  buildResult,
+  detectPlatform,
+  isValidUrl,
+  type VideoResult,
+} from "@/lib/platform";
 
 export function Downloader() {
+  const { t } = useI18n();
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [errorKey, setErrorKey] = useState("error.invalid");
   const [result, setResult] = useState<VideoResult | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -31,39 +23,49 @@ export function Downloader() {
     const trimmed = url.trim();
     if (!trimmed) return;
 
+    if (!isValidUrl(trimmed)) {
+      setErrorKey("error.invalid");
+      setStatus("error");
+      return;
+    }
+
+    const platform = detectPlatform(trimmed);
+    if (!platform) {
+      setErrorKey("error.unsupported");
+      setStatus("error");
+      return;
+    }
+
     setStatus("loading");
     setResult(null);
+    toast.message(
+      platform === "youtube" ? t("toast.detected.youtube") : t("toast.detected.tiktok"),
+    );
 
     // Simulated extraction. Wire this to a real extraction API when available.
     window.setTimeout(() => {
-      const looksValid = /^https?:\/\/.+\..+/.test(trimmed);
-      if (!looksValid) {
-        setStatus("error");
-        return;
-      }
-      setResult(buildMockResult(trimmed));
+      setResult(buildResult(platform, trimmed));
       setStatus("done");
-    }, 1800);
+    }, 1600);
   };
 
   return (
     <section className="relative overflow-hidden" style={{ background: "var(--gradient-hero)" }}>
-      <div className="mx-auto max-w-3xl px-5 pb-16 pt-20 text-center sm:pt-28">
+      <div className="mx-auto max-w-3xl px-5 pb-16 pt-16 text-center sm:pt-24">
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold text-primary shadow-soft animate-fade-in">
           <Sparkles className="h-3.5 w-3.5" />
-          Free, fast & unlimited
+          {t("badge")}
         </span>
 
-        <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-foreground sm:text-6xl animate-fade-up">
-          Download any video <br className="hidden sm:block" />
+        <h1 className="mt-6 text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-5xl animate-fade-up">
+          {t("hero.h1")}{" "}
           <span className="bg-clip-text text-transparent" style={{ backgroundImage: "var(--gradient-primary)" }}>
-            in seconds
+            {t("hero.h1.accent")}
           </span>
         </h1>
 
         <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground sm:text-lg animate-fade-up">
-          Paste a link from YouTube, Instagram, TikTok and more. Pick your quality and
-          download instantly — no apps, no sign-up.
+          {t("hero.sub")}
         </p>
 
         <form
@@ -76,7 +78,7 @@ export function Downloader() {
               type="text"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="Paste your video link here..."
+              placeholder={t("input.placeholder")}
               className="h-12 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground sm:text-base"
               aria-label="Video URL"
             />
@@ -90,41 +92,33 @@ export function Downloader() {
             {status === "loading" ? (
               <>
                 <Spinner className="h-4 w-4" />
-                Processing
+                {t("btn.processing")}
               </>
             ) : (
               <>
                 <Download className="h-4 w-4" />
-                Download
+                {t("btn.download")}
               </>
             )}
           </button>
         </form>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-          {PLATFORMS.map((p) => (
-            <span key={p} className="font-medium">{p}</span>
-          ))}
-        </div>
-
         <div className="mx-auto mt-6 flex max-w-lg flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-primary" /> Lightning fast</span>
-          <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-primary" /> 100% safe</span>
-          <span className="inline-flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5 text-primary" /> No watermark</span>
+          <span className="inline-flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-primary" /> {t("feature.fast")}</span>
+          <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-primary" /> {t("feature.safe")}</span>
+          <span className="inline-flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5 text-primary" /> {t("feature.nowatermark")}</span>
         </div>
 
         {status === "error" && (
           <p className="mx-auto mt-8 max-w-md rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive animate-fade-in">
-            That doesn't look like a valid link. Please paste a full URL starting with https://
+            {t(errorKey)}
           </p>
         )}
 
         {status === "loading" && (
           <div className="mx-auto mt-12 flex max-w-md flex-col items-center gap-3 animate-fade-in">
             <Spinner className="h-9 w-9 text-primary" />
-            <p className="text-sm font-medium text-muted-foreground">
-              Fetching available formats…
-            </p>
+            <p className="text-sm font-medium text-muted-foreground">{t("loading")}</p>
           </div>
         )}
 
