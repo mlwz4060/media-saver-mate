@@ -51,13 +51,18 @@ export function DownloaderPage({
   lang: Lang;
   platform?: Platform;
 }) {
-  const navigate = useNavigate();
   const altLang: Lang = lang === "en" ? "ar" : "en";
   const altPath = PAGES[pageKey].paths[altLang];
 
+  const handleToggle = () => {
+    if (typeof window !== "undefined") {
+      window.location.assign(altPath);
+    }
+  };
+
   return (
     <ThemeProvider>
-      <I18nProvider lang={lang} onToggle={() => navigate({ to: altPath })}>
+      <I18nProvider lang={lang} onToggle={handleToggle}>
         <PageContent platform={platform} homePath={PAGES.home.paths[lang]} />
       </I18nProvider>
     </ThemeProvider>
